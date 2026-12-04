@@ -114,8 +114,11 @@ const cspDirectives = {
   fontSrc: ["'self'", 'data:'],
   // blob: covers the PDF/receipt downloads, which build an object URL.
   connectSrc: ["'self'", 'blob:', 'https://www.google.com', 'https://accounts.google.com'],
-  // reCAPTCHA challenge iframe, and the Google Sign-In prompt/popup.
-  frameSrc: ['https://www.google.com', 'https://accounts.google.com'],
+  // reCAPTCHA challenge iframe, and the Google Sign-In prompt/popup. blob: lets
+  // the in-app PDF preview show its object URL in an iframe; without it Chrome
+  // blocks the frame outright. Only same-origin script can mint a blob: URL, and
+  // the framed document inherits this policy.
+  frameSrc: ['blob:', 'https://www.google.com', 'https://accounts.google.com'],
   objectSrc: ["'none'"],
   baseUri: ["'self'"],
   formAction: ["'self'"],
