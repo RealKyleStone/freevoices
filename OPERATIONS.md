@@ -1,12 +1,12 @@
-# FreeVoices operations for the Milestone 4 test build
+# FreeVoices operations
 
-26 October 2026. Deploy and test from `dev`; do not merge into `main` during the combined test round.
+4 December 2026. Develop on `dev`; deploy from `main`. To release, merge `dev` into `main`, run the checks below on `main`, deploy, then push `main`. If a fix lands on `main` during a release, merge `main` back into `dev` so the two do not drift. CI (`dev-checks.yml`) only runs on `dev`, so the checks in step 1 are the only gate on `main`.
 
 ## Deploy
 
 1. Install dependencies and run the repository's checks: `npm ci`, `npm run lint`, `npm run test:ci`, `npm run test:navigation`, and `npm run test:integration` against a new disposable database.
 2. Back up the target database and its **separate** field encryption key before changing schema. Run `npm run migrate:dry-run`, then `npm run migrate`. Never replace an existing `DATA_ENCRYPTION_KEYS` value with a freshly generated key. Run `npm run encrypt:verify`; backfill older plaintext fields with `npm run encrypt:backfill` and verify again.
-3. Review the legal source in `legal/`, run `npm run seed:legal` to publish the approved versions and refresh offline copies, then run `npm run deploy:build` and `npm run doctor`. Ship the generated deployment bundle, environment configuration, and the existing encryption key. Start the API only after migrations succeed. `GET /api/health/live` proves the HTTP process responds; `GET /api/health/ready` also checks database reachability.
+3. Review the legal source in `legal/`, run `npm run seed:legal` to publish the approved versions and refresh offline copies, then run `npm run deploy:build` and `npm run doctor`. Ship the generated deployment bundle, environment configuration, and the existing encryption key. `freevoices/build-web.cmd` runs the production build and the bundle in one go and syncs Android (`--no-android` skips that). On the host, delete `www/` inside `/home/freevoic/freevoices` first, because asset filenames are content-hashed and extracting over the top leaves old bundles behind. Then upload and extract `deploy/freevoices-server.tar.gz` there, delete the archive, and restart the Node app. Start the API only after migrations succeed. `GET /api/health/live` proves the HTTP process responds; `GET /api/health/ready` also checks database reachability.
 4. Smoke test sign-in, invoice and quote views, PDF generation, a revocable portal link, and one sandbox payment. Verify outbound email and PayFast separately with real test accounts.
 
 ## Monitoring
